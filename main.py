@@ -17,7 +17,7 @@ class LoginWindow(QDialog):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("台球厅管理系统 - 登录")
-        self.setFixedSize(400, 300)
+        self.setFixedSize(450, 380)
         self.setStyleSheet(self.get_style())
         self.init_ui()
         self.user = None
@@ -32,22 +32,25 @@ class LoginWindow(QDialog):
                 font-size: 14px;
             }
             QLineEdit {
-                padding: 10px;
-                border: 1px solid #ddd;
-                border-radius: 5px;
+                padding: 12px 15px;
+                min-height: 20px;
+                border: 2px solid #ddd;
+                border-radius: 8px;
                 background-color: white;
                 font-size: 14px;
             }
             QLineEdit:focus {
                 border: 2px solid #4a90d9;
+                background-color: #f0f8ff;
             }
             QPushButton {
-                padding: 12px;
+                padding: 15px;
+                min-height: 20px;
                 background-color: #4a90d9;
                 color: white;
                 border: none;
-                border-radius: 5px;
-                font-size: 14px;
+                border-radius: 8px;
+                font-size: 15px;
                 font-weight: bold;
             }
             QPushButton:hover {
@@ -57,9 +60,10 @@ class LoginWindow(QDialog):
                 background-color: #2a5f9a;
             }
             QComboBox {
-                padding: 10px;
-                border: 1px solid #ddd;
-                border-radius: 5px;
+                padding: 12px 15px;
+                min-height: 20px;
+                border: 2px solid #ddd;
+                border-radius: 8px;
                 background-color: white;
                 font-size: 14px;
             }
@@ -160,34 +164,37 @@ class TableWidget(QWidget):
         if not self.table_data['is_enabled']:
             self.setStyleSheet("""
                 TableWidget {
-                    background-color: #95a5a6;
-                    border-radius: 10px;
-                    border: 2px solid #7f8c8d;
+                    background-color: #6c7a7d;
+                    border-radius: 12px;
+                    border: 4px solid #5a6a6d;
                 }
                 QLabel {
-                    color: white;
+                    color: #ffffff;
+                    font-weight: bold;
                 }
             """)
         elif self.table_data['status'] == 'in_use':
             self.setStyleSheet("""
                 TableWidget {
-                    background-color: #e74c3c;
-                    border-radius: 10px;
-                    border: 2px solid #c0392b;
+                    background-color: #c0392b;
+                    border-radius: 12px;
+                    border: 4px solid #922b21;
                 }
                 QLabel {
-                    color: white;
+                    color: #ffffff;
+                    font-weight: bold;
                 }
             """)
         else:
             self.setStyleSheet("""
                 TableWidget {
-                    background-color: #2ecc71;
-                    border-radius: 10px;
-                    border: 2px solid #27ae60;
+                    background-color: #1e8449;
+                    border-radius: 12px;
+                    border: 4px solid #145a32;
                 }
                 QLabel {
-                    color: white;
+                    color: #ffffff;
+                    font-weight: bold;
                 }
             """)
             
@@ -608,29 +615,35 @@ class NewMemberDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("新增会员")
-        self.setFixedSize(400, 250)
+        self.setFixedSize(420, 300)
         self.setStyleSheet("""
             QDialog {
                 background-color: #f5f5f5;
             }
             QLabel {
                 color: #333;
-                font-size: 13px;
+                font-size: 14px;
             }
             QLineEdit {
-                padding: 10px;
-                border: 1px solid #ddd;
-                border-radius: 5px;
+                padding: 14px 18px;
+                min-height: 24px;
+                border: 2px solid #ddd;
+                border-radius: 8px;
                 background-color: white;
-                font-size: 13px;
+                font-size: 14px;
+            }
+            QLineEdit:focus {
+                border: 2px solid #4a90d9;
+                background-color: #f0f8ff;
             }
             QPushButton {
-                padding: 10px;
+                padding: 12px;
+                min-height: 20px;
                 background-color: #4a90d9;
                 color: white;
                 border: none;
-                border-radius: 5px;
-                font-size: 13px;
+                border-radius: 8px;
+                font-size: 14px;
             }
             QPushButton:hover {
                 background-color: #3a7bc8;
