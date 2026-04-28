@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import (
     QGroupBox, QSpinBox, QTabWidget, QHeaderView, QDateEdit,
     QFrame, QSplitter, QScrollArea, QCheckBox
 )
-from PyQt6.QtCore import Qt, QTimer, QDate
+from PyQt6.QtCore import Qt, QTimer, QDate, pyqtSignal
 from PyQt6.QtGui import QFont, QColor, QPalette
 
 import database
@@ -119,10 +119,13 @@ class LoginWindow(QDialog):
             QMessageBox.warning(self, "错误", "用户名或密码错误")
 
 class TableWidget(QWidget):
+    clicked = pyqtSignal(dict)
+    
     def __init__(self, table_data, parent=None):
         super().__init__(parent)
         self.table_data = table_data
-        self.setFixedSize(120, 120)
+        self.setFixedSize(130, 130)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.init_ui()
         
     def init_ui(self):
@@ -152,6 +155,11 @@ class TableWidget(QWidget):
         self.setLayout(layout)
         self.update_style()
         
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit(self.table_data)
+        super().mousePressEvent(event)
+        
     def get_status_text(self):
         if not self.table_data['is_enabled']:
             return "已禁用"
@@ -164,9 +172,9 @@ class TableWidget(QWidget):
         if not self.table_data['is_enabled']:
             self.setStyleSheet("""
                 TableWidget {
-                    background-color: #6c7a7d;
-                    border-radius: 12px;
-                    border: 4px solid #5a6a6d;
+                    background-color: #e74c3c;
+                    border-radius: 15px;
+                    border: 4px solid #c0392b;
                 }
                 QLabel {
                     color: #ffffff;
@@ -176,9 +184,9 @@ class TableWidget(QWidget):
         elif self.table_data['status'] == 'in_use':
             self.setStyleSheet("""
                 TableWidget {
-                    background-color: #c0392b;
-                    border-radius: 12px;
-                    border: 4px solid #922b21;
+                    background-color: #3498db;
+                    border-radius: 15px;
+                    border: 4px solid #2980b9;
                 }
                 QLabel {
                     color: #ffffff;
@@ -188,9 +196,9 @@ class TableWidget(QWidget):
         else:
             self.setStyleSheet("""
                 TableWidget {
-                    background-color: #1e8449;
-                    border-radius: 12px;
-                    border: 4px solid #145a32;
+                    background-color: #27ae60;
+                    border-radius: 15px;
+                    border: 4px solid #1e8449;
                 }
                 QLabel {
                     color: #ffffff;
@@ -1561,13 +1569,13 @@ class MainWindow(QMainWindow):
             }
         """)
         
-        tables_layout = QGridLayout()
-        tables_layout.setSpacing(20)
-        tables_layout.setContentsMargins(20, 20, 20, 20)
+        self.tables_layout = QGridLayout()
+        self.tables_layout.setSpacing(20)
+        self.tables_layout.setContentsMargins(20, 20, 20, 20)
         
-        self.refresh_tables(tables_layout)
+        self.refresh_tables()
         
-        tables_group.setLayout(tables_layout)
+        tables_group.setLayout(self.tables_layout)
         main_layout.addWidget(tables_group)
         
         legend_group = QGroupBox("图例说明")
@@ -1577,10 +1585,10 @@ class MainWindow(QMainWindow):
         free_label.setStyleSheet("color: #27ae60; font-weight: bold; font-size: 14px;")
         
         in_use_label = QLabel("■ 使用中")
-        in_use_label.setStyleSheet("color: #e74c3c; font-weight: bold; font-size: 14px;")
+        in_use_label.setStyleSheet("color: #3498db; font-weight: bold; font-size: 14px;")
         
         disabled_label = QLabel("■ 已禁用")
-        disabled_label.setStyleSheet("color: #95a5a6; font-weight: bold; font-size: 14px;")
+        disabled_label.setStyleSheet("color: #e74c3c; font-weight: bold; font-size: 14px;")
         
         legend_layout.addStretch()
         legend_layout.addWidget(free_label)
@@ -1593,19 +1601,21 @@ class MainWindow(QMainWindow):
         legend_group.setLayout(legend_layout)
         main_layout.addWidget(legend_group)
         
-    def refresh_tables(self, layout):
-        for i in reversed(range(layout.count())):
-            layout.itemAt(i).widget().setParent(None)
+    def refresh_tables(self):
+        for i in reversed(range(self.tables_layout.count())):
+            item = self.tables_layout.takeAt(i)
+            if item.widget():
+                item.widget().deleteLater()
         
         self.table_widgets = []
         tables = database.get_all_tables()
         
         for i, table in enumerate(tables):
             table_widget = TableWidget(table)
-            table_widget.mousePressEvent = lambda event, t=table: self.table_clicked(t)
+            table_widget.clicked.connect(self.table_clicked)
             row = i // 5
             col = i % 5
-            layout.addWidget(table_widget, row, col)
+            self.tables_layout.addWidget(table_widget, row, col)
             self.table_widgets.append(table_widget)
             
     def table_clicked(self, table_data):
@@ -1620,8 +1630,7 @@ class MainWindow(QMainWindow):
         
         dialog = OrderDialog(table_data, self.user, self)
         if dialog.exec() == QDialog.DialogCode.Accepted:
-            tables_layout = self.centralWidget().layout().itemAt(3 if self.is_manager else 2).widget().layout()
-            self.refresh_tables(tables_layout)
+            self.refresh_tables()
             
     def show_member_recharge(self):
         dialog = MemberRechargeDialog(self.user, self)
